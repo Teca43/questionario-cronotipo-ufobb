@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário de Cronotipo - Atividade Prática UFOB</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            margin-top: 10px;
+        }
+
+        .institution-info {
+            background: #f8f9fa;
+            padding: 25px 30px;
+            border-bottom: 3px solid #1565C0;
+        }
+
+        .institution-info h2 {
+            color: #1565C0;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #1565C0;
+        }
+
+        .info-item strong {
+            color: #1565C0;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .info-item p {
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 3px solid #1565C0;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: #1565C0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover {
+            background: #0D47A1;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: #1976D2;
+        }
+
+        .instructions {
+            background: #E3F2FD;
+            padding: 25px 30px;
+            border-bottom: 3px solid #1565C0;
+            border-left: 5px solid #1565C0;
+        }
+
+        .instructions h3 {
+            color: #1565C0;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .instructions p {
+            color: #333;
+            font-size: 1.05em;
+            margin: 10px 0;
+        }
+
+        .instructions ul {
+            margin-left: 25px;
+            margin-top: 15px;
+        }
+
+        .instructions li {
+            color: #333;
+            margin: 8px 0;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .form-section-title {
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 30px 0 20px 0;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .required {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1565C0;
+        }
+
+        .form-group small {
+            display: block;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .question {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #1565C0;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            box-shadow: 0 5px 15px rgba(21, 101, 192, 0.2);
+            transform: translateX(5px);
+        }
+
+        .question-title {
+            font-size: 1.15em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: #1565C0;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            min-width: 45px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .options {
+            margin-left: 20px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            background: #E3F2FD;
+            border-color: #1565C0;
+            transform: translateX(5px);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            accent-color: #1565C0;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            color: #444;
+            font-size: 1em;
+        }
+
+        .option input[type="radio"]:checked + label {
+            font-weight: 600;
+            color: #1565C0;
+        }
+
+        .likert-scale {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .likert-option {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .likert-option input[type="radio"] {
+            display: block;
+            margin: 0 auto 8px auto;
+            width: 20px;
+            height: 20px;
+            accent-color: #1565C0;
+        }
+
+        .likert-option label {
+            display: block;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+            color: white;
+            padding: 18px 50px;
+            font-size: 1.2em;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(21, 101, 192, 0.4);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(21, 101, 192, 0.5);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #result h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        #result .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        #result .classification {
+            font-size: 1.5em;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        #result .description {
+            margin-top: 25px;
+            font-size: 1.1em;
+            line-height: 1.8;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .error-message {
+            display: none;
+            background: #f44336;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+            animation: shake 0.5s;
+        }
+
+        .success-message {
+            display: none;
+            background: #4CAF50;
+            color: white;
+            padding: 20px 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .progress-bar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            z-index: 1000;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1565C0 0%, #1976D2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .dashboard {
+            padding: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1565C0 0%, #1976D2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(21, 101, 192, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-export {
+            background: #1565C0;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-export:hover {
+            background: #0D47A1;
+            transform: translateY(-2px);
+        }
+
+        .btn-clear {
+            background: #d32f2f;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-clear:hover {
+            background: #b71c1c;
+            transform: translateY(-2px);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .no-data h2 {
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 25px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 3px solid #1565C0;
+        }
+
+        .info-box {
+            background: #E3F2FD;
+            border-left: 4px solid #1565C0;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box p {
+            color: #1565C0;
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .question-title {
+                flex-direction: column;
+            }
+
+            .options {
+                margin-left: 0;
+            }
+
+            .likert-scale {
+                flex-direction: column;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌙 Descubra Seu Cronotipo 📚</h1>
+            <p>Atividade Prática - Oficina de Leitura e Produção de Textos Acadêmicos</p>
+        </div>
+
+        <div class="institution-info">
+            <h2>🎓 Universidade Federal do Oeste da Bahia - UFOB</h2>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <strong>📖 Componente:</strong>
+                    <p>Oficina de Leitura e Produção de Textos Acadêmicos</p>
+                </div>
+                
+                <div class="info-item">
+                    <strong>👩‍🏫 Docente:</strong>
+                    <p>Prof.ª Drª Terezinha O. Santos</p>
+                </div>
+                
+                <div class="info-item">
+                    <strong>📝 Atividade:</strong>
+                    <p>Atividade Prática - Questionário de Cronotipo</p>
+                </div>
+                
+                <div class="info-item">
+                    <strong>🌾 Campus:</strong>
+                    <p>Ciências Agrárias - Oeste da Bahia</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="showSection('welcome')">🏠 Início</button>
+            <button class="nav-btn" onclick="showSection('instructions')">📋 Instruções</button>
+            <button class="nav-btn" onclick="showSection('survey')">📝 Questionário</button>
+            <button class="nav-btn" onclick="showSection('dashboard')">📊 Resultados da Turma</button>
+        </div>
+
+        <!-- SEÇÃO: BOAS-VINDAS -->
+        <div id="welcomeSection" class="section active">
+            <div class="content">
+                <div style="text-align: center; padding: 40px 20px;">
+                    <div style="font-size: 5em; margin-bottom: 20px;">🌙☀️</div>
+                    <h2 style="color: #1565C0; font-size: 2.2em; margin-bottom: 20px;">Seja bem-vindo(a)!</h2>
+                    <p style="font-size: 1.2em; color: #666; max-width: 700px; margin: 0 auto 30px auto; line-height: 1.8;">
+                        Você está prestes a descobrir algo fascinante sobre si mesmo: <strong>o seu cronotipo</strong> - 
+                        ou seja, se você é uma pessoa mais ativa pela manhã, à tarde ou à noite!
+                    </p>
+                </div>
+
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <div style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); padding: 30px; border-radius: 15px; margin-bottom: 25px;">
+                        <h3 style="color: #1565C0; margin-bottom: 15px; font-size: 1.5em;">🎯 O que você vai fazer nesta atividade?</h3>
+                        <p style="color: #333; font-size: 1.05em; line-height: 1.8;">
+                            Você responderá a <strong>19 perguntas simples</strong> sobre seus hábitos de sono e rotina diária. 
+                            Ao final, descobrirá se você é uma pessoa <strong>matutina</strong> (acorda cedo cheio de energia), 
+                            <strong>vespertina</strong> (rende mais à noite) ou <strong>intermediária</strong> (flexível ao longo do dia).
+                        </p>
+                    </div>
+
+                    <div style="background: #FFF3E0; padding: 30px; border-radius: 15px; margin-bottom: 25px; border-left: 5px solid #FF9800;">
+                        <h3 style="color: #E65100; margin-bottom: 15px; font-size: 1.5em;">⏱️ Tempo necessário</h3>
+                        <p style="color: #333; font-size: 1.05em; line-height: 1.8;">
+                            A atividade leva aproximadamente <strong>15 a 20 minutos</strong>. Não há respostas certas ou erradas - 
+                            seja sincero(a) ao responder, pensando em como você realmente se sente e se comporta!
+                        </p>
+                    </div>
+
+                    <div style="background: #F3E5F5; padding: 30px; border-radius: 15px; margin-bottom: 25px; border-left: 5px solid #9C27B0;">
+                        <h3 style="color: #6A1B9A; margin-bottom: 15px; font-size: 1.5em;">📚 Por que isso é importante?</h3>
+                        <p style="color: #333; font-size: 1.05em; line-height: 1.8; margin-bottom: 15px;">
+                            Conhecer seu cronotipo ajuda você a:
+                        </p>
+                        <ul style="color: #333; font-size: 1.05em; line-height: 2; margin-left: 25px;">
+                            <li>Organizar melhor seus horários de estudo</li>
+                            <li>Escolher os melhores horários para suas disciplinas</li>
+                            <li>Entender por que você se sente mais alerta em determinados períodos</li>
+                            <li>Melhorar sua qualidade de vida universitária</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: #E8F5E9; padding: 30px; border-radius: 15px; margin-bottom: 35px; border-left: 5px solid #4CAF50;">
+                        <h3 style="color: #2E7D32; margin-bottom: 15px; font-size: 1.5em;">🔬 Base Científica</h3>
+                        <p style="color: #333; font-size: 1.05em; line-height: 1.8;">
+                            Este questionário utiliza o <strong>MEQ-SA (Morningness-Eveningness Questionnaire)</strong>, 
+                            desenvolvido pelos pesquisadores Horne e Östberg em 1976 e validado internacionalmente. 
+                            É um instrumento científico respeitado e amplamente usado em pesquisas sobre cronobiologia!
+                        </p>
+                    </div>
+
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="background: #FFF9C4; padding: 20px; border-radius: 10px; margin-bottom: 30px; border-left: 5px solid #FBC02D;">
+                            <p style="color: #F57F17; font-weight: 600; font-size: 1.1em; margin: 0;">
+                                ⚡ Dica: Responda em um momento tranquilo, sem pressa. Pense em como você tem se sentido nas últimas semanas!
+                            </p>
+                        </div>
+
+                        <button class="btn-submit" onclick="showSection('instructions')" style="font-size: 1.3em; padding: 20px 60px;">
+                            Vamos Começar! 🚀
+                        </button>
+
+                        <p style="color: #999; margin-top: 20px; font-size: 0.95em;">
+                            Ao clicar, você será direcionado para as instruções detalhadas
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO: INSTRUÇÕES -->
+        <div id="instructionsSection" class="section active">
+            <div class="content">
+                <div class="instructions">
+                    <h3>📋 Instruções da Atividade</h3>
+                    
+                    <p><strong>Objetivos desta atividade:</strong></p>
+                    <ul>
+                        <li>Conhecer seu perfil cronobiológico (cronotipo)</li>
+                        <li>Compreender como os ritmos circadianos influenciam o desempenho acadêmico</li>
+                        <li>Refletir sobre a relação entre hábitos de sono e qualidade de vida universitária</li>
+                        <li>Praticar a coleta e análise de dados científicos</li>
+                    </ul>
+
+                    <p style="margin-top: 20px;"><strong>Como responder:</strong></p>
+                    <ul>
+                        <li>Leia cada pergunta com atenção</li>
+                        <li>Responda com sinceridade, pensando em seus hábitos nas últimas semanas</li>
+                        <li>Não existem respostas certas ou erradas - cada pessoa tem seu próprio ritmo!</li>
+                        <li>O questionário leva aproximadamente 15-20 minutos</li>
+                        <li>Suas respostas serão usadas para discussão em sala de aula</li>
+                    </ul>
+
+                    <div class="info-box" style="margin-top: 25px;">
+                        <p><strong>📌 Importante:</strong> Este questionário é baseado no MEQ-SA (Morningness-Eveningness Questionnaire), um instrumento científico validado internacionalmente. Ao final, você descobrirá se é uma pessoa matutina, vespertina ou intermediária!</p>
+                    </div>
+                </div>
+
+                <div class="button-container">
+                    <button class="btn-submit" onclick="showSection('survey')">
+                        Começar o Questionário →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEÇÃO: QUESTIONÁRIO -->
+        <div id="surveySection" class="section">
+            <div class="content">
+                <form id="cronotipoForm">
+                    
+                    <!-- PARTE 1: DADOS BÁSICOS -->
+                    <div class="form-section-title">
+                        📋 PARTE 1: Dados Básicos
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nome Completo: <span class="required">*</span></label>
+                        <input type="text" id="nome" name="nome" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gênero: <span class="required">*</span></label>
+                        <select id="genero" name="genero" required>
+                            <option value="">Selecione...</option>
+                            <option value="Feminino">Feminino</option>
+                            <option value="Masculino">Masculino</option>
+                            <option value="Não-binário">Não-binário</option>
+                            <option value="Outro">Outro</option>
+                            <option value="Prefiro não responder">Prefiro não responder</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Idade: <span class="required">*</span></label>
+                        <input type="number" id="idade" name="idade" min="16" max="70" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Curso: <span class="required">*</span></label>
+                        <select id="curso" name="curso" required>
+                            <option value="">Selecione...</option>
+                            <option value="Agronomia">Agronomia</option>
+                            <option value="Medicina Veterinária">Medicina Veterinária</option>
+                            <option value="Zootecnia">Zootecnia</option>
+                            <option value="Engenharia Agrícola">Engenharia Agrícola</option>
+                            <option value="Engenharia Florestal">Engenharia Florestal</option>
+                            <option value="Tecnologia em Agronegócio">Tecnologia em Agronegócio</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Período/Semestre Atual: <span class="required">*</span></label>
+                        <select id="periodo" name="periodo" required>
+                            <option value="">Selecione...</option>
+                            <option value="1º período">1º período</option>
+                            <option value="2º período">2º período</option>
+                            <option value="3º período">3º período</option>
+                            <option value="4º período">4º período</option>
+                            <option value="5º período">5º período</option>
+                            <option value="6º período ou mais">6º período ou mais</option>
+                        </select>
+                    </div>
+
+                    <!-- PARTE 2: QUESTIONÁRIO MEQ-SA -->
+                    <div class="form-section-title">
+                        🌙 PARTE 2: Questionário de Cronotipo (MEQ-SA)
+                    </div>
+
+                    <div class="info-box">
+                        <p><strong>Instruções:</strong> Para as próximas 19 questões, selecione a resposta que melhor descreve seus hábitos. Pense em como você tem se sentido nas últimas semanas.</p>
+                    </div>
+
+                    <!-- Questões 1-19 do MEQ-SA -->
+                    <!-- [Aqui ficariam todas as 19 questões - vou incluir apenas algumas como exemplo para economizar espaço] -->
+
+                    <!-- Questão 1 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">1</span>
+                            <span>De forma aproximada, em que horário você acordaria se estivesse inteiramente livre para planejar seu dia?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q1a" name="q1" value="5" required>
+                                <label for="q1a">5h–6h30</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1b" name="q1" value="4">
+                                <label for="q1b">6h30–7h45</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1c" name="q1" value="3">
+                                <label for="q1c">7h45–9h45</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1d" name="q1" value="2">
+                                <label for="q1d">9h45–11h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q1e" name="q1" value="1">
+                                <label for="q1e">11h–12h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 2 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">2</span>
+                            <span>Aproximadamente, em que horário você iria deitar caso estivesse inteiramente livre para planejar sua noite?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q2a" name="q2" value="5" required>
+                                <label for="q2a">20h–21h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2b" name="q2" value="4">
+                                <label for="q2b">21h–22h15</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2c" name="q2" value="3">
+                                <label for="q2c">22h15–0h30</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2d" name="q2" value="2">
+                                <label for="q2d">0h30–1h45</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q2e" name="q2" value="1">
+                                <label for="q2e">1h45–3h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 3 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">3</span>
+                            <span>Ao acordar de manhã no seu dia a dia, quanto você depende de um alarme?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q3a" name="q3" value="4" required>
+                                <label for="q3a">Nem um pouco</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3b" name="q3" value="3">
+                                <label for="q3b">Razoavelmente</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3c" name="q3" value="2">
+                                <label for="q3c">Moderadamente</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q3d" name="q3" value="1">
+                                <label for="q3d">Bastante</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 4 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">4</span>
+                            <span>Ao acordar de manhã no seu dia a dia, levantar-se da cama é:</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q4a" name="q4" value="1" required>
+                                <label for="q4a">Muito difícil</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q4b" name="q4" value="2">
+                                <label for="q4b">Razoavelmente difícil</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q4c" name="q4" value="3">
+                                <label for="q4c">Razoavelmente fácil</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q4d" name="q4" value="4">
+                                <label for="q4d">Muito fácil</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 5 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">5</span>
+                            <span>No seu dia a dia, quão alerta você se sente na primeira meia hora após acordar de manhã?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q5a" name="q5" value="1" required>
+                                <label for="q5a">Nem um pouco alerta</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5b" name="q5" value="2">
+                                <label for="q5b">Razoavelmente alerta</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5c" name="q5" value="3">
+                                <label for="q5c">Moderadamente alerta</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q5d" name="q5" value="4">
+                                <label for="q5d">Muito alerta</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 6 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">6</span>
+                            <span>Qual o nível de fome que você sente na primeira meia hora depois de acordar?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q6a" name="q6" value="1" required>
+                                <label for="q6a">Nem um pouco faminto</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6b" name="q6" value="2">
+                                <label for="q6b">Razoavelmente faminto</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6c" name="q6" value="3">
+                                <label for="q6c">Moderadamente faminto</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q6d" name="q6" value="4">
+                                <label for="q6d">Muito faminto</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 7 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">7</span>
+                            <span>Na primeira meia hora após acordar pela manhã, você se sente:</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q7a" name="q7" value="1" required>
+                                <label for="q7a">Muito cansado(a)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7b" name="q7" value="2">
+                                <label for="q7b">Razoavelmente cansado(a)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7c" name="q7" value="3">
+                                <label for="q7c">Moderadamente desperto(a)</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q7d" name="q7" value="4">
+                                <label for="q7d">Muito desperto(a)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 8 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">8</span>
+                            <span>Quando você não tem compromissos no dia seguinte, a que horas você dorme em comparação com seu horário habitual?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q8a" name="q8" value="4" required>
+                                <label for="q8a">Quase sempre no mesmo horário</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q8b" name="q8" value="3">
+                                <label for="q8b">No máximo uma hora mais tarde</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q8c" name="q8" value="2">
+                                <label for="q8c">De uma a duas horas mais tarde</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q8d" name="q8" value="1">
+                                <label for="q8d">Mais de duas horas mais tarde</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 9 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">9</span>
+                            <span>Se você tiver que fazer atividade física duas vezes por semana, entre 7h e 8h, como seria seu desempenho, considerando apenas seu próprio "relógio" interno?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q9a" name="q9" value="4" required>
+                                <label for="q9a">Estaria em boa forma</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9b" name="q9" value="3">
+                                <label for="q9b">Estaria razoavelmente em forma</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9c" name="q9" value="2">
+                                <label for="q9c">Acharia difícil</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q9d" name="q9" value="1">
+                                <label for="q9d">Acharia muito difícil</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 10 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">10</span>
+                            <span>A que horas da noite você costuma sentir cansaço e necessidade de dormir?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q10a" name="q10" value="5" required>
+                                <label for="q10a">20h–21h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10b" name="q10" value="4">
+                                <label for="q10b">21h–22h15</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10c" name="q10" value="3">
+                                <label for="q10c">22h15–0h45</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10d" name="q10" value="2">
+                                <label for="q10d">0h45–2h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q10e" name="q10" value="1">
+                                <label for="q10e">2h–3h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 11 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">11</span>
+                            <span>Imagine que você fará uma prova mentalmente cansativa, que vai durar duas horas. Se você puder escolher o melhor momento do dia para fazer a prova, considerando apenas seu "relógio" interno, qual desses horários seria?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q11a" name="q11" value="6" required>
+                                <label for="q11a">8h–10h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q11b" name="q11" value="4">
+                                <label for="q11b">11h–13h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q11c" name="q11" value="2">
+                                <label for="q11c">15h–17h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q11d" name="q11" value="0">
+                                <label for="q11d">19h–21h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 12 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">12</span>
+                            <span>Caso você tivesse que se deitar às 23h, você estaria sentindo:</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q12a" name="q12" value="0" required>
+                                <label for="q12a">Nenhum cansaço</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q12b" name="q12" value="2">
+                                <label for="q12b">Um pouco de cansaço</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q12c" name="q12" value="3">
+                                <label for="q12c">Cansaço moderado</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q12d" name="q12" value="5">
+                                <label for="q12d">Muito cansaço</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 13 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">13</span>
+                            <span>Imagine que você vai dormir bem mais tarde que o habitual e que não tem horário específico para acordar. Qual frase abaixo descreve melhor seu comportamento depois de dormir?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q13a" name="q13" value="4" required>
+                                <label for="q13a">Acordarei no horário habitual e não voltarei a dormir</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q13b" name="q13" value="3">
+                                <label for="q13b">Acordarei no horário habitual e vou cochilar depois</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q13c" name="q13" value="2">
+                                <label for="q13c">Acordarei no horário habitual e vou voltar a dormir</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q13d" name="q13" value="1">
+                                <label for="q13d">Só acordarei bem mais tarde que o horário habitual</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 14 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">14</span>
+                            <span>Imagine que, certa vez, você precisará realizar um plantão de madrugada, das 4h às 6h. Você não tem nenhum compromisso no dia seguinte. Como você administraria seu sono?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q14a" name="q14" value="1" required>
+                                <label for="q14a">Só dormiria depois do plantão</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q14b" name="q14" value="2">
+                                <label for="q14b">Tiraria um cochilo antes do plantão e dormiria depois</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q14c" name="q14" value="3">
+                                <label for="q14c">Dormiria antes do plantão e tiraria um cochilo depois</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q14d" name="q14" value="4">
+                                <label for="q14d">Só dormiria antes do plantão</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 15 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">15</span>
+                            <span>Imagine que você precisará executar duas horas de atividade física pesada. Se você puder escolher o melhor horário para isso, considerando apenas o seu "relógio" interno, que horário seria?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q15a" name="q15" value="4" required>
+                                <label for="q15a">8h–10h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q15b" name="q15" value="3">
+                                <label for="q15b">11h–13h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q15c" name="q15" value="2">
+                                <label for="q15c">15h–17h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q15d" name="q15" value="1">
+                                <label for="q15d">19h–21h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 16 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">16</span>
+                            <span>Se você tiver que fazer atividade física duas vezes por semana, entre 22h e 23h, como seria seu desempenho, considerando apenas seu próprio "relógio" interno?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q16a" name="q16" value="1" required>
+                                <label for="q16a">Estaria em boa forma</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q16b" name="q16" value="2">
+                                <label for="q16b">Estaria razoavelmente em forma</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q16c" name="q16" value="3">
+                                <label for="q16c">Acharia difícil</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q16d" name="q16" value="4">
+                                <label for="q16d">Acharia muito difícil</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 17 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">17</span>
+                            <span>Imagine a seguinte situação: alguém te oferece um trabalho de cinco horas diárias, incluindo intervalos; você gosta do trabalho; seu pagamento é feito com base no seu desempenho. Se você tiver total liberdade para escolher o horário para começar a trabalhar, que horário seria?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q17a" name="q17" value="5" required>
+                                <label for="q17a">Entre 5h e 8h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q17b" name="q17" value="4">
+                                <label for="q17b">Entre 8h e 9h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q17c" name="q17" value="3">
+                                <label for="q17c">Entre 9h e 14h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q17d" name="q17" value="2">
+                                <label for="q17d">Entre 14h e 17h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q17e" name="q17" value="1">
+                                <label for="q17e">Entre 17h e 4h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 18 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">18</span>
+                            <span>Mais ou menos a que horas do dia você se sente no seu melhor?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q18a" name="q18" value="5" required>
+                                <label for="q18a">5h–8h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q18b" name="q18" value="4">
+                                <label for="q18b">8h–10h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q18c" name="q18" value="3">
+                                <label for="q18c">10h–17h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q18d" name="q18" value="2">
+                                <label for="q18d">17h–22h</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q18e" name="q18" value="1">
+                                <label for="q18e">22h–5h</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Questão 19 -->
+                    <div class="question">
+                        <div class="question-title">
+                            <span class="question-number">19</span>
+                            <span>Em qual perfil você se encaixa melhor, na sua opinião?</span>
+                        </div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" id="q19a" name="q19" value="6" required>
+                                <label for="q19a">Definitivamente um tipo matutino</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q19b" name="q19" value="4">
+                                <label for="q19b">Um tipo mais pro matutino do que pro vespertino</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q19c" name="q19" value="2">
+                                <label for="q19c">Um tipo mais pro vespertino do que pro matutino</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" id="q19d" name="q19" value="1">
+                                <label for="q19d">Definitivamente um tipo vespertino</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="error-message" id="errorMessage">
+                        Por favor, responda todas as questões antes de continuar!
+                    </div>
+
+                    <div class="button-container">
+                        <button type="submit" class="btn-submit">Ver Meu Resultado</button>
+                    </div>
+
+                    <div id="result"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- SEÇÃO: DASHBOARD -->
+        <div id="dashboardSection" class="section">
+            <div class="content">
+                <div class="dashboard">
+                    <h2 style="color: #1565C0; margin-bottom: 30px; text-align: center;">📊 Resultados da Turma</h2>
+                    
+                    <div id="noDataMessage" class="no-data">
+                        <h2>📭 Nenhum dado coletado ainda</h2>
+                        <p>Os resultados da turma aparecerão aqui após os participantes responderem o questionário.</p>
+                    </div>
+
+                    <div id="dashboardContent" style="display: none;">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3 id="totalParticipants">0</h3>
+                                <p>Participantes</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 id="avgAge">0</h3>
+                                <p>Idade Média</p>
+                            </div>
+                            <div class="stat-card">
+                                <h3 id="mostCommonType">-</h3>
+                                <p>Cronotipo Mais Comum</p>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Distribuição de Cronotipos na Turma</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="chronotypeChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Cronotipos por Gênero</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="genderChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h3>Distribuição por Curso</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="courseChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="export-buttons">
+                            <button class="btn-export" onclick="exportToCSV()">📥 Exportar para CSV</button>
+                            <button class="btn-export" onclick="exportToJSON()">📥 Exportar para JSON</button>
+                            <button class="btn-clear" onclick="clearAllData()">🗑️ Limpar Todos os Dados</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Universidade Federal do Oeste da Bahia - UFOB</strong></p>
+            <p>Oficina de Leitura e Produção de Textos Acadêmicos</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">Prof.ª Drª Terezinha O. Santos</p>
+            <p style="margin-top: 10px; font-size: 0.85em;">Instrumento: MEQ-SA (Horne & Östberg, 1976)</p>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais
+        let charts = {};
+        const form = document.getElementById('cronotipoForm');
+        const resultDiv = document.getElementById('result');
+        const errorMessage = document.getElementById('errorMessage');
+        const progressFill = document.getElementById('progressFill');
+
+        // Navegação entre seções
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            
+            if (section === 'welcome') {
+                document.getElementById('welcomeSection').classList.add('active');
+                document.querySelectorAll('.nav-btn')[0].classList.add('active');
+            } else if (section === 'instructions') {
+                document.getElementById('instructionsSection').classList.add('active');
+                document.querySelectorAll('.nav-btn')[1].classList.add('active');
+            } else if (section === 'survey') {
+                document.getElementById('surveySection').classList.add('active');
+                document.querySelectorAll('.nav-btn')[2].classList.add('active');
+            } else if (section === 'dashboard') {
+                document.getElementById('dashboardSection').classList.add('active');
+                document.querySelectorAll('.nav-btn')[3].classList.add('active');
+                loadDashboard();
+            }
+        }
+
+        // Atualizar barra de progresso
+        form.addEventListener('change', updateProgress);
+
+        function updateProgress() {
+            const totalQuestions = 19;
+            let answeredQuestions = 0;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                if (form.elements[`q${i}`].value) {
+                    answeredQuestions++;
+                }
+            }
+
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            progressFill.style.width = progress + '%';
+        }
+
+        // Submissão do formulário
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Verificar se todas as questões foram respondidas
+            const totalQuestions = 19;
+            let allAnswered = true;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const questionAnswered = form.elements[`q${i}`].value;
+                if (!questionAnswered) {
+                    allAnswered = false;
+                    break;
+                }
+            }
+
+            if (!allAnswered) {
+                errorMessage.style.display = 'block';
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 3000);
+                return;
+            }
+
+            errorMessage.style.display = 'none';
+
+            // Calcular pontuação
+            let totalScore = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                const answer = form.elements[`q${i}`].value;
+                totalScore += parseInt(answer);
+            }
+
+            // Determinar classificação
+            let classification = '';
+            let description = '';
+            let resultColor = '';
+
+            if (totalScore >= 16 && totalScore <= 30) {
+                classification = 'Definitivamente Vespertino';
+                description = `
+                    <strong>Você é do tipo "coruja da noite"! 🦉</strong> Seu desempenho melhora ao longo do dia, atingindo o pico à noite. Você tende a dormir tarde e acordar tarde quando possível.
+                    
+                    <div style="margin-top: 20px; text-align: left; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; color: #333;">
+                        <strong style="font-size: 1.2em; color: #333;">💡 Dicas para sua rotina universitária:</strong>
+                        <ul style="margin-top: 15px; line-height: 2; text-align: left; color: #444;">
+                            <li><strong style="color: #333;">Organize seus horários:</strong> Sempre que possível, escolha disciplinas no período da tarde ou noite. Seu cérebro estará mais ativo!</li>
+                            <li><strong style="color: #333;">Estude nos seus horários de pico:</strong> Reserve o final da tarde e a noite para estudos mais complexos.</li>
+                            <li><strong style="color: #333;">Cuidado com as aulas matinais:</strong> Se tiver aulas cedo, durma o suficiente e prepare tudo na noite anterior.</li>
+                            <li><strong style="color: #333;">Mantenha uma rotina de sono:</strong> Mesmo dormindo tarde, tente manter horários regulares.</li>
+                            <li><strong style="color: #333;">Não se compare:</strong> Seu ritmo é diferente e igualmente válido!</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-size: 1.1em; color: #333;"><strong style="color: #333;">🌟 Lembre-se:</strong> Conhecer seu cronotipo é um superpoder! Use isso a seu favor para organizar melhor seus estudos.</p>
+                    </div>
+                `;
+                resultColor = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            } else if (totalScore >= 31 && totalScore <= 41) {
+                classification = 'Vespertino Moderado';
+                description = `
+                    <strong>Você tem uma leve preferência por horários noturnos! 🌙</strong> Funciona bem à tarde e à noite, mas consegue se adaptar a horários matutinos quando necessário.
+                    
+                    <div style="margin-top: 20px; text-align: left; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; color: #333;">
+                        <strong style="font-size: 1.2em; color: #333;">💡 Dicas para sua rotina universitária:</strong>
+                        <ul style="margin-top: 15px; line-height: 2; text-align: left; color: #444;">
+                            <li><strong style="color: #333;">Planeje estrategicamente:</strong> Coloque disciplinas mais difíceis à tarde ou à noite.</li>
+                            <li><strong style="color: #333;">Manhãs leves:</strong> Use as manhãs para atividades mais simples.</li>
+                            <li><strong style="color: #333;">Adapte-se com inteligência:</strong> Você tem flexibilidade! Use isso para equilibrar sua grade.</li>
+                            <li><strong style="color: #333;">Grupos de estudo:</strong> Organize no final da tarde, quando está no seu auge.</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-size: 1.1em; color: #333;"><strong style="color: #333;">🌟 Lembre-se:</strong> Sua capacidade de adaptação é valiosa!</p>
+                    </div>
+                `;
+                resultColor = 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)';
+            } else if (totalScore >= 42 && totalScore <= 58) {
+                classification = 'Intermediário';
+                description = `
+                    <strong>Você é flexível quanto aos horários! ⚖️</strong> Consegue se adaptar tanto a rotinas matutinas quanto vespertinas, mantendo um bom desempenho ao longo do dia.
+                    
+                    <div style="margin-top: 20px; text-align: left; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; color: #333;">
+                        <strong style="font-size: 1.2em; color: #333;">💡 Dicas para sua rotina universitária:</strong>
+                        <ul style="margin-top: 15px; line-height: 2; text-align: left; color: #444;">
+                            <li><strong style="color: #333;">Aproveite sua versatilidade:</strong> Você pode montar sua grade em qualquer horário!</li>
+                            <li><strong style="color: #333;">Distribua as tarefas:</strong> Espalhe atividades importantes ao longo do dia.</li>
+                            <li><strong style="color: #333;">Teste e descubra:</strong> Experimente estudar em diferentes horários.</li>
+                            <li><strong style="color: #333;">Equilíbrio é a chave:</strong> Mantenha uma rotina balanceada.</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-size: 1.1em; color: #333;"><strong style="color: #333;">🌟 Lembre-se:</strong> Sua adaptabilidade é um presente!</p>
+                    </div>
+                `;
+                resultColor = 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)';
+            } else if (totalScore >= 59 && totalScore <= 69) {
+                classification = 'Matutino Moderado';
+                description = `
+                    <strong>Você tem preferência por horários matinais! 🌅</strong> Sente-se mais alerta e produtivo pela manhã, mas consegue funcionar bem em outros horários.
+                    
+                    <div style="margin-top: 20px; text-align: left; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; color: #333;">
+                        <strong style="font-size: 1.2em; color: #333;">💡 Dicas para sua rotina universitária:</strong>
+                        <ul style="margin-top: 15px; line-height: 2; text-align: left; color: #444;">
+                            <li><strong style="color: #333;">Aproveite as manhãs:</strong> Coloque disciplinas desafiadoras no período matutino!</li>
+                            <li><strong style="color: #333;">Estude cedo:</strong> Acorde um pouco mais cedo para revisar conteúdos.</li>
+                            <li><strong style="color: #333;">Use a biblioteca pela manhã:</strong> Quando está mais focado.</li>
+                            <li><strong style="color: #333;">Noites de descanso:</strong> Durma cedo para garantir manhãs produtivas!</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-size: 1.1em; color: #333;"><strong style="color: #333;">🌟 Lembre-se:</strong> Acordar cedo é uma qualidade admirável!</p>
+                    </div>
+                `;
+                resultColor = 'linear-gradient(135deg, #fa709a 0%, #fee140 100%)';
+            } else if (totalScore >= 70 && totalScore <= 86) {
+                classification = 'Definitivamente Matutino';
+                description = `
+                    <strong>Você é do tipo "madrugador"! ☀️</strong> Acorda cedo naturalmente e seu pico de desempenho é pela manhã. Tende a dormir cedo e sentir-se cansado à noite.
+                    
+                    <div style="margin-top: 20px; text-align: left; padding: 20px; background: rgba(255,255,255,0.95); border-radius: 10px; color: #333;">
+                        <strong style="font-size: 1.2em; color: #333;">💡 Dicas para sua rotina universitária:</strong>
+                        <ul style="margin-top: 15px; line-height: 2; text-align: left; color: #444;">
+                            <li><strong style="color: #333;">Priorize aulas matinais:</strong> Monte sua grade com foco nas manhãs!</li>
+                            <li><strong style="color: #333;">Estude logo cedo:</strong> Reserve as primeiras horas para estudos complexos.</li>
+                            <li><strong style="color: #333;">Seja o primeiro na biblioteca:</strong> Aproveite o silêncio matinal.</li>
+                            <li><strong style="color: #333;">Evite aulas noturnas:</strong> Você renderá menos à noite.</li>
+                            <li><strong style="color: #333;">Durma cedo sem culpa:</strong> É o que seu corpo precisa!</li>
+                        </ul>
+                        <p style="margin-top: 20px; font-size: 1.1em; color: #333;"><strong style="color: #333;">🌟 Lembre-se:</strong> Ser matutino é uma dádiva! Você aproveita o melhor período do dia.</p>
+                    </div>
+                `;
+                resultColor = 'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)';
+            }
+
+            // Salvar dados
+            const data = {
+                timestamp: new Date().toISOString(),
+                nome: form.elements['nome'].value,
+                genero: form.elements['genero'].value,
+                idade: parseInt(form.elements['idade'].value),
+                curso: form.elements['curso'].value,
+                periodo: form.elements['periodo'].value,
+                pontuacao: totalScore,
+                cronotipo: classification
+            };
+
+            saveData(data);
+
+            // Exibir resultado
+            resultDiv.style.background = resultColor;
+            resultDiv.innerHTML = `
+                <h2>🎯 Seu Resultado</h2>
+                <div class="score">${totalScore} pontos</div>
+                <div class="classification">${classification}</div>
+                <div class="description">${description}</div>
+            `;
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // Salvar dados no LocalStorage
+        function saveData(data) {
+            let allData = JSON.parse(localStorage.getItem('cronotipoUFOB')) || [];
+            allData.push(data);
+            localStorage.setItem('cronotipoUFOB', JSON.stringify(allData));
+        }
+
+        // Carregar dashboard
+        function loadDashboard() {
+            const data = JSON.parse(localStorage.getItem('cronotipoUFOB')) || [];
+            
+            if (data.length === 0) {
+                document.getElementById('noDataMessage').style.display = 'block';
+                document.getElementById('dashboardContent').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('noDataMessage').style.display = 'none';
+            document.getElementById('dashboardContent').style.display = 'block';
+
+            // Estatísticas gerais
+            document.getElementById('totalParticipants').textContent = data.length;
+            
+            const avgAge = (data.reduce((sum, d) => sum + d.idade, 0) / data.length).toFixed(1);
+            document.getElementById('avgAge').textContent = avgAge;
+
+            const chronotypeCounts = {};
+            data.forEach(d => {
+                chronotypeCounts[d.cronotipo] = (chronotypeCounts[d.cronotipo] || 0) + 1;
+            });
+            const mostCommon = Object.keys(chronotypeCounts).reduce((a, b) => 
+                chronotypeCounts[a] > chronotypeCounts[b] ? a : b
+            );
+            document.getElementById('mostCommonType').textContent = mostCommon.split(' ')[0];
+
+            // Gráficos
+            createChronotipoChart(data);
+            createGenderChart(data);
+            createCourseChart(data);
+        }
+
+        // Gráfico de distribuição de cronotipos
+        function createChronotipoChart(data) {
+            const ctx = document.getElementById('chronotypeChart');
+            if (charts.chronotype) charts.chronotype.destroy();
+
+            const chronotypes = {};
+            data.forEach(d => {
+                chronotypes[d.cronotipo] = (chronotypes[d.cronotipo] || 0) + 1;
+            });
+
+            charts.chronotype = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(chronotypes),
+                    datasets: [{
+                        data: Object.values(chronotypes),
+                        backgroundColor: [
+                            '#1565C0',
+                            '#1976D2',
+                            '#42A5F5',
+                            '#64B5F6',
+                            '#90CAF9'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Gráfico por gênero
+        function createGenderChart(data) {
+            const ctx = document.getElementById('genderChart');
+            if (charts.gender) charts.gender.destroy();
+
+            const genderData = {};
+            data.forEach(d => {
+                if (!genderData[d.genero]) {
+                    genderData[d.genero] = {};
+                }
+                genderData[d.genero][d.cronotipo] = 
+                    (genderData[d.genero][d.cronotipo] || 0) + 1;
+            });
+
+            const chronotypes = [...new Set(data.map(d => d.cronotipo))];
+            const datasets = chronotypes.map((chrono, index) => ({
+                label: chrono,
+                data: Object.keys(genderData).map(gender => genderData[gender][chrono] || 0),
+                backgroundColor: ['#1565C0', '#1976D2', '#42A5F5', '#64B5F6', '#90CAF9'][index]
+            }));
+
+            charts.gender = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(genderData),
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Gráfico por curso
+        function createCourseChart(data) {
+            const ctx = document.getElementById('courseChart');
+            if (charts.course) charts.course.destroy();
+
+            const courseCounts = {};
+            data.forEach(d => {
+                courseCounts[d.curso] = (courseCounts[d.curso] || 0) + 1;
+            });
+
+            charts.course = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(courseCounts),
+                    datasets: [{
+                        label: 'Número de Participantes',
+                        data: Object.values(courseCounts),
+                        backgroundColor: '#1565C0'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Exportar para CSV
+        function exportToCSV() {
+            const data = JSON.parse(localStorage.getItem('cronotipoUFOB')) || [];
+            if (data.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+
+            let csv = 'Timestamp,Nome,Genero,Idade,Curso,Periodo,Pontuacao,Cronotipo\n';
+            
+            data.forEach(d => {
+                csv += `${d.timestamp},${d.nome},${d.genero},${d.idade},${d.curso},${d.periodo},${d.pontuacao},${d.cronotipo}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cronotipo_turma_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        }
+
+        // Exportar para JSON
+        function exportToJSON() {
+            const data = JSON.parse(localStorage.getItem('cronotipoUFOB')) || [];
+            if (data.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cronotipo_turma_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+        }
+
+        // Limpar todos os dados
+        function clearAllData() {
+            if (confirm('Tem certeza que deseja apagar TODOS os dados da turma? Esta ação não pode ser desfeita!')) {
+                localStorage.removeItem('cronotipoUFOB');
+                Object.values(charts).forEach(chart => chart && chart.destroy());
+                charts = {};
+                loadDashboard();
+                alert('Todos os dados foram apagados com sucesso!');
+            }
+        }
+
+        // Inicializar progresso
+        updateProgress();
+    </script>
+</body>
+</html>
